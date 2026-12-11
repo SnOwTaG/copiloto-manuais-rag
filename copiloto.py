@@ -1,3 +1,4 @@
+@'
 import json
 import os
 import sys
@@ -59,8 +60,8 @@ def criar_indice():
 
   if not chunks:
     print(
-        "ERRO: Nenhum texto extraído. Verifica se o PDF não é apenas"
-        " imagem digitalizada.",
+        "ERRO: Nenhum texto extraído. Verifica se o PDF não é apenas imagem"
+        " digitalizada.",
         file=sys.stderr,
     )
     sys.exit(1)
@@ -118,11 +119,12 @@ def consultar(pergunta, matriz, chunks):
   config = types.GenerateContentConfig(
       system_instruction=(
           "És um assistente técnico de bancada de Engenharia Mecatrônica."
-          " Responde em português usando EXCLUSIVAMENTE os trechos do"
-          " manual fornecidos. Cita sempre a página exata (ex: [Página"
-          " 12]). Se a informação não constar nos trechos, indica"
-          " claramente que o manual não informa esse dado."
-          " Não uses formatação LaTeX (como $ ou \\geq); escreve símbolos matemáticos em texto simples (ex: >=, <=)."
+          " Responde em português usando EXCLUSIVAMENTE os trechos do manual"
+          " fornecidos. Cita sempre a página exata (ex: [Página 12]). Se a"
+          " informação não constar nos trechos, indica claramente que o"
+          " manual não informa esse dado. Não uses formatação LaTeX (como $"
+          " ou \\geq); escreve símbolos matemáticos em texto simples (ex:"
+          " >=, <=)."
       ),
       temperature=0.1,
   )
@@ -141,8 +143,7 @@ def consultar(pergunta, matriz, chunks):
     except Exception as e:
       ultimo_erro = e
       print(
-          f"Aviso: {modelo} ocupado ou lento, a alternar para o"
-          " próximo...",
+          f"Aviso: {modelo} ocupado ou lento, a alternar para o próximo...",
           flush=True,
       )
       continue
@@ -152,8 +153,9 @@ def consultar(pergunta, matriz, chunks):
 
 if __name__ == "__main__":
   matriz, chunks = carregar_ou_criar()
+  os.system("cls" if os.name == "nt" else "clear")
   print(
-      "=== Copiloto Técnico RAG Pronto (escreve 'sair' para terminar) ===",
+      "=== Copiloto Técnico RAG Pronto (escreve 'limpar' ou 'sair') ===",
       flush=True,
   )
 
@@ -161,6 +163,11 @@ if __name__ == "__main__":
     pergunta = input("\nPergunta técnica: ").strip()
     if not pergunta or pergunta.lower() == "sair":
       break
+    if pergunta.lower() == "limpar":
+      os.system("cls" if os.name == "nt" else "clear")
+      print("=== Copiloto Técnico RAG Pronto ===", flush=True)
+      continue
     resposta, pags = consultar(pergunta, matriz, chunks)
     print(f"\nResposta:\n{resposta}")
     print(f"\n[Fontes recuperadas: páginas {pags}]")
+'@ | Set-Content -Path copiloto.py -Encoding UTF8
